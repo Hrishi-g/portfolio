@@ -28,10 +28,130 @@ const {
 		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 	</head>
 	<body class="bg-[#09090b] text-[#f4f4f5] font-sans antialiased min-h-screen selection:bg-zinc-800 selection:text-white">
-		<!-- Subtle background grid -->
-		<div class="fixed inset-0 -z-10 h-full w-full bg-[#09090b] bg-[radial-gradient(#27272a_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+		<!-- Subtle dynamic background grid -->
+		<div class="fixed inset-0 -z-20 h-full w-full bg-[#09090b]"></div>
+		<canvas id="dot-grid" class="fixed inset-0 -z-10 h-full w-full pointer-events-none" aria-hidden="true"></canvas>
 		
 		<slot />
+
+		<script>
+			const canvas = document.getElementById('dot-grid') as HTMLCanvasElement | null;
+			if (canvas) {
+				const ctx = canvas.getContext('2d');
+				const spacing = 24;
+				const baseRadius = 1;
+				const influenceRadius = 130;
+				const maxPull = 7;
+				const dotColor = '#27272a';
+				const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+				let width = 0;
+				let height = 0;
+				let dpr = 1;
+				const targetMouse = { x: -9999, y: -9999, active: false };
+				const smoothMouse = { x: -9999, y: -9999 };
+				let rafId: number | null = null;
+
+				const resize = () => {
+					dpr = window.devicePixelRatio || 1;
+					width = window.innerWidth;
+					height = window.innerHeight;
+					canvas.width = Math.floor(width * dpr);
+					canvas.height = Math.floor(height * dpr);
+					if (ctx) {
+						ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+					}
+					draw();
+				};
+
+				const draw = () => {
+					if (!ctx) return;
+					ctx.clearRect(0, 0, width, height);
+					ctx.fillStyle = dotColor;
+
+					const cols = Math.ceil(width / spacing) + 1;
+					const rows = Math.ceil(height / spacing) + 1;
+					const mx = smoothMouse.x;
+					const my = smoothMouse.y;
+
+					for (let r = 0; r < rows; r++) {
+						const gy = r * spacing;
+						for (let c = 0; c < cols; c++) {
+							const gx = c * spacing;
+							let dx = gx;
+							let dy = gy;
+							let radius = baseRadius;
+
+							if (!prefersReducedMotion && targetMouse.active) {
+								const vx = mx - gx;
+								const vy = my - gy;
+								const dist = Math.hypot(vx, vy);
+
+								if (dist < influenceRadius && dist > 0.001) {
+									const strength = 1 - dist / influenceRadius;
+									const eased = strength * strength;
+									const pull = eased * maxPull;
+									dx += (vx / dist) * pull;
+									dy += (vy / dist) * pull;
+									radius = baseRadius + eased * 0.75;
+								}
+							}
+
+							ctx.beginPath();
+							ctx.arc(dx, dy, radius, 0, Math.PI * 2);
+							ctx.fill();
+						}
+					}
+				};
+
+				const animate = () => {
+					const ease = 0.16;
+					smoothMouse.x += (targetMouse.x - smoothMouse.x) * ease;
+					smoothMouse.y += (targetMouse.y - smoothMouse.y) * ease;
+
+					draw();
+
+					const settled =
+						Math.abs(targetMouse.x - smoothMouse.x) < 0.1 &&
+						Math.abs(targetMouse.y - smoothMouse.y) < 0.1;
+
+					if (!settled && targetMouse.active) {
+						rafId = requestAnimationFrame(animate);
+					} else {
+						rafId = null;
+					}
+				};
+
+				const startLoop = () => {
+					if (rafId === null && !prefersReducedMotion) {
+						rafId = requestAnimationFrame(animate);
+					}
+				};
+
+				window.addEventListener('resize', resize);
+				window.addEventListener('pointermove', (e) => {
+					if (!targetMouse.active) {
+						smoothMouse.x = e.clientX;
+						smoothMouse.y = e.clientY;
+					}
+					targetMouse.x = e.clientX;
+					targetMouse.y = e.clientY;
+					targetMouse.active = true;
+					startLoop();
+				}, { passive: true });
+
+				document.addEventListener('mouseleave', () => {
+					targetMouse.active = false;
+					if (rafId !== null) {
+						cancelAnimationFrame(rafId);
+						rafId = null;
+					}
+					draw();
+				});
+
+				resize();
+			}
+		</script>
 
 		<style is:global>
 			/* Custom subtle scrollbar */

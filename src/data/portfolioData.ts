@@ -45,7 +45,7 @@ export const personalData = {
   email: "hrishikeshrgupta@gmail.com",
   socials: {
     github: "https://github.com/Hrishi-g",
-    linkedin: "https://linkedin.com/in/hrishig",
+    linkedin: "https://www.linkedin.com/in/hrishig",
     email: "mailto:hrishikeshrgupta@gmail.com"
   }
 };
@@ -82,6 +82,35 @@ export const projectsData: Project[] = [
     tags: ["Java", "Spring Boot", "React.js", "PostgreSQL", "Spring Security", "JWT", "Google OAuth", "Razorpay", "Optimistic Locking", "Docker", "Render"],
     githubUrl: "https://github.com/Hrishi-g/Crypto-Be",
     liveUrl: "https://cryptx-trade.netlify.app/",
+    featured: true
+  },
+  {
+    id: "checkrail",
+    title: "CheckRail - Live Train Tracking",
+    description: "Real-time railway tracking web application with an interactive live map, PNR status checking, train search, and offline support.",
+    bulletPoints: [
+      "Built a live railway tracking web application displaying real-time train coordinates on an interactive map with dynamic ETAs, running delays, and auto-refresh.",
+      "Implemented train search by name, number, or between stations, along with 10-digit PNR status checking for live booking and chart status.",
+      "Added offline storage support so saved train statuses and map data remain accessible offline, alongside recent search history and one-tap journey sharing."
+    ],
+    category: "Full Stack",
+    tags: ["Live Map", "Offline Support", "PNR Status", "Real-Time Tracking", "Netlify"],
+    githubUrl: "https://github.com/Hrishi-g/checkRail",
+    liveUrl: "https://checkrail.netlify.app/",
+    featured: true
+  },
+  {
+    id: "spence",
+    title: "Spence - Expense Tracker App",
+    description: "Cross-platform mobile expense tracking application built with Flutter for managing personal finances and daily spending.",
+    bulletPoints: [
+      "Built a cross-platform mobile expense tracking application using Flutter and Dart.",
+      "Designed an intuitive interface for logging, categorizing, and monitoring daily expenses and personal spending.",
+      "Packaged and published the v1.0.0 release on GitHub for Android devices."
+    ],
+    category: "Mobile",
+    tags: ["Flutter", "Dart", "Mobile App", "Expense Tracking"],
+    githubUrl: "https://github.com/Hrishi-g/Spence/releases/tag/v1.0.0",
     featured: true
   }
 ];
